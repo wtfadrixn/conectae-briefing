@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Conectaê Briefing</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<style>
+:root {
+  color-scheme: dark;
+  --fundo: #16181b;
+  --painel: #1e2124;
+  --campo: #15171a;
+  --linha: #33383e;
+  --linha-forte: #4a525a;
+  --texto: #e8eae6;
+  --suave: #a3aab1;
+  --lima: #c5f23a;
+  --lima-claro: #d6fa5f;
+  --lima-tinta: #12160a;
+  --ambar: #e8b84a;
+  --ambar-fundo: rgba(232, 184, 74, .08);
+  --ambar-linha: rgba(232, 184, 74, .3);
+  --erro: #ff9b8c;
+  --erro-fundo: rgba(255, 120, 100, .1);
+  --erro-linha: rgba(255, 120, 100, .35);
+  --raio: 12px;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { height: 100%; }
+body {
+  margin: 0;
+  height: 100dvh;
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  background: var(--fundo);
+  color: var(--texto);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, p { margin: 0; }
+button, textarea { font: inherit; color: inherit; }
+
+/* Cabeçalho */
+.topo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--linha);
+}
+.topo h1 { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+.logo { display: block; flex: none; height: 28px; width: auto; }
+.produto { padding-left: 12px; border-left: 1px solid var(--linha-forte); line-height: 22px; }
+
+/* Estrutura */
+.area {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: 16px;
+  padding: 16px;
+}
+.painel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+.painel-topo {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--linha);
+}
+h2 { font-size: 15px; font-weight: 600; }
+h2:focus { outline: none; }
+h2:focus-visible { outline: 2px solid var(--lima); outline-offset: 4px; border-radius: 4px; }
+
+/* Campos de texto */
+.campo {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--campo);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  line-height: 1.55;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+.campo::placeholder { color: #8a929a; }
+.campo:hover { border-color: var(--linha-forte); }
+.campo:focus-visible {
+  outline: 2px solid var(--lima);
+  outline-offset: 0;
+  border-color: var(--lima);
+}
+.campo[aria-invalid="true"] { border-color: var(--erro); }
+.campo[readonly] { opacity: .75; }
+
+/* Painel de entrada */
+.entrada-corpo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 0;
+}
+#entrada { flex: 1; min-height: 0; }
+.contador {
+  font-size: 12.5px;
+  color: var(--suave);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.contador.excedido { color: var(--erro); }
+.acoes-bloco { flex: none; padding: 8px 16px 16px; }
+.erro:not(:empty) {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--erro);
+  background: var(--erro-fundo);
+  border: 1px solid var(--erro-linha);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.aviso { margin-top: 12px; font-size: 12.5px; line-height: 1.45; color: var(--suave); }
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .12s, border-color .12s;
+}
+.btn:focus-visible { outline: 2px solid var(--lima); outline-offset: 2px; }
+.primario { background: var(--lima); color: var(--lima-tinta); }
+.primario:hover { background: var(--lima-claro); }
+.secundario { background: transparent; color: var(--texto); border-color: var(--linha-forte); }
+.secundario:hover { background: rgba(255, 255, 255, .05); }
+.btn[aria-disabled="true"], .btn:disabled { cursor: not-allowed; opacity: .6; }
+.primario[aria-disabled="true"]:hover { background: var(--lima); }
+.secundario[aria-disabled="true"]:hover, .secundario:disabled:hover { background: transparent; }
+
+.giro {
+  display: none;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: gira .8s linear infinite;
+}
+.ocupado .giro { display: inline-block; }
+@keyframes gira { to { transform: rotate(360deg); } }
+
+/* Painel de revisão */
+.status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--suave);
+}
+.status:not(:empty) { padding: 10px 16px 0; }
+.saida-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; }
+.vazio {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 24px;
+  text-align: center;
+  color: var(--suave);
+  border: 1px dashed var(--linha-forte);
+  border-radius: 8px;
+}
+.dica { margin-bottom: 12px; font-size: 13px; color: var(--suave); }
+.bloco {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.bloco:last-child { margin-bottom: 0; }
+.bloco h3 { margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.bloco .campo { min-height: 46px; overflow: hidden; }
+.atencao {
+  background: var(--ambar-fundo);
+  border-color: var(--ambar-linha);
+  border-left: 3px solid var(--ambar);
+}
+.atencao .nota { margin: -4px 0 8px; font-size: 13px; color: var(--ambar); }
+
+/* Celular e janelas estreitas */
+@media (max-width: 860px) {
+  body { height: auto; min-height: 100dvh; }
+  .topo { padding: 0 16px; }
+  .area { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+  .painel { overflow: visible; }
+  .entrada-corpo { flex: none; }
+  #entrada { flex: none; height: min(46dvh, 420px); min-height: 240px; resize: vertical; }
+  .saida-corpo { overflow: visible; }
+  .vazio { min-height: 120px; }
+  .btn { min-height: 46px; }
+  .acoes .btn { flex: 1 1 100%; }
+  #copiar { flex: 0 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giro { animation: none; border-right-color: currentColor; opacity: .7; }
+  .btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1 class="marca-titulo"><img class="logo" src="/assets/logo-conectae.png" width="900" height="231" alt="Conectaê"><span class="produto">Briefing</span></h1>
+</header>
+
+<main class="area">
+  <section class="painel" aria-labelledby="t-entrada">
+    <div class="painel-topo">
+      <h2 id="t-entrada">Conversa do cliente</h2>
+    </div>
+    <div class="entrada-corpo">
+      <textarea id="entrada" class="campo" aria-labelledby="t-entrada" aria-describedby="contador aviso" spellcheck="true" placeholder="Cole aqui a conversa com o cliente."></textarea>
+      <p id="contador" class="contador">0 / 12.000 caracteres</p>
+    </div>
+    <div class="acoes-bloco">
+      <p id="erro" class="erro" role="alert"></p>
+      <div class="acoes">
+        <button id="gerar" class="btn primario" type="button"><span class="giro" aria-hidden="true"></span><span id="gerar-texto">Gerar briefing</span></button>
+        <button id="exemplo" class="btn secundario" type="button">Ver exemplo</button>
+      </div>
+      <p id="aviso" class="aviso">Ao gerar, a conversa é enviada à Groq. Remova dados pessoais antes. O exemplo não envia nada.</p>
+    </div>
+  </section>
+
+  <section class="painel" id="resultado" aria-labelledby="t-saida">
+    <div class="painel-topo">
+      <h2 id="t-saida" tabindex="-1">Briefing em revisão</h2>
+      <button id="copiar" class="btn secundario" type="button" disabled>Copiar briefing</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+    <div class="saida-corpo">
+      <p id="vazio" class="vazio">O briefing aparece aqui depois que você gerar.</p>
+      <div id="secoes" hidden>
+        <p class="dica">Edite qualquer seção. Cada linha é um item.</p>
+        <section class="bloco">
+          <h3 id="t-pedido">Pedido do cliente</h3>
+          <textarea class="campo" data-campo="pedido" data-titulo="Pedido do cliente" aria-labelledby="t-pedido" rows="1"></textarea>
+        </section>
+        <section class="bloco">
+          <h3 id="t-requisitos">Requisitos mencionados</h3>
+          <textarea class="campo" data-campo="requisitos" data-titulo="Requisitos mencionados" aria-labelledby="t-requisitos" rows="1"></textarea>
+        </section>
+        <section class="bloco atencao">
+          <h3 id="t-pendencias">Perguntas em aberto</h3>
+          <p class="nota" id="nota-pendencias">Confirme com o cliente antes do orçamento.</p>
+          <textarea class="campo" data-campo="pendencias" data-titulo="Perguntas em aberto" aria-labelledby="t-pendencias" aria-describedby="nota-pendencias" rows="1"></textarea>
+        </section>
+        <section class="bloco">
+          <h3 id="t-proximos">Próximos passos sugeridos</h3>
+          <textarea class="campo" data-campo="proximos_passos" data-titulo="Próximos passos sugeridos" aria-labelledby="t-proximos" rows="1"></textarea>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var MAX = 12000;
+  var TITULO = "Briefing em revisão";
+  var celular = window.matchMedia("(max-width: 860px)");
+  var menosMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  var entrada = document.getElementById("entrada");
+  var contador = document.getElementById("contador");
+  var erro = document.getElementById("erro");
+  var botaoGerar = document.getElementById("gerar");
+  var textoGerar = document.getElementById("gerar-texto");
+  var botaoExemplo = document.getElementById("exemplo");
+  var botaoCopiar = document.getElementById("copiar");
+  var status = document.getElementById("status");
+  var painel = document.getElementById("resultado");
+  var tituloSaida = document.getElementById("t-saida");
+  var vazio = document.getElementById("vazio");
+  var secoes = document.getElementById("secoes");
+  var campos = Array.prototype.slice.call(secoes.querySelectorAll("textarea[data-campo]"));
+
+  var ocupado = false;
+  var editado = false;
+  var exemploTexto = null;
+  var timerCopia = null;
+
+  function formatar(n) { return n.toLocaleString("pt-BR"); }
+  function tamanho(texto) { return Array.from(texto).length; }
+
+  function atualizarContador() {
+    var n = tamanho(entrada.value);
+    contador.textContent = formatar(n) + " / " + formatar(MAX) + " caracteres";
+    contador.classList.toggle("excedido", n > MAX);
+    if (n <= MAX) entrada.removeAttribute("aria-invalid");
+  }
+
+  function mostrarErro(mensagem, campoEntrada) {
+    erro.textContent = mensagem;
+    if (campoEntrada) entrada.setAttribute("aria-invalid", "true");
+  }
+  function limparErro() {
+    erro.textContent = "";
+    entrada.removeAttribute("aria-invalid");
+  }
+
+  function mostrarStatus(texto, girando) {
+    status.textContent = "";
+    if (!texto) return;
+    if (girando) {
+      var giro = document.createElement("span");
+      giro.className = "giro";
+      giro.setAttribute("aria-hidden", "true");
+      giro.style.display = "inline-block";
+      status.appendChild(giro);
+    }
+    var span = document.createElement("span");
+    span.textContent = texto;
+    status.appendChild(span);
+  }
+
+  function ajustarAltura(campo) {
+    campo.style.height = "auto";
+    campo.style.height = campo.scrollHeight + 2 + "px";
+  }
+  function ajustarTodos() { campos.forEach(ajustarAltura); }
+
+  function mostrarBriefing(dados) {
+    campos.forEach(function (campo) {
+      var itens = dados[campo.getAttribute("data-campo")] || [];
+      campo.value = itens.join("\n");
+    });
+    vazio.hidden = true;
+    secoes.hidden = false;
+    botaoCopiar.disabled = false;
+    clearTimeout(timerCopia);
+    botaoCopiar.textContent = "Copiar briefing";
+    ajustarTodos();
+    editado = false;
+  }
+
+  function ocupar(sim, rotulo) {
+    ocupado = sim;
+    [botaoGerar, botaoExemplo].forEach(function (b) {
+      if (sim) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+    });
+    botaoGerar.classList.toggle("ocupado", sim);
+    textoGerar.textContent = sim && rotulo ? rotulo : "Gerar briefing";
+    entrada.readOnly = sim;
+    secoes.setAttribute("aria-busy", sim ? "true" : "false");
+  }
+
+  function irParaResultado() {
+    if (!celular.matches) return;
+    tituloSaida.focus({ preventScroll: true });
+    painel.scrollIntoView({ behavior: menosMovimento.matches ? "auto" : "smooth", block: "start" });
+  }
+
+  function linhas(texto) {
+    return texto.split(/\r?\n/)
+      .map(function (l) { return l.replace(/^\s*[-*\u2022]\s+/, "").replace(/\s+/g, " ").trim(); })
+      .filter(Boolean);
+  }
+
+  function montarMarkdown() {
+    var partes = ["# " + TITULO];
+    campos.forEach(function (campo) {
+      var itens = linhas(campo.value);
+      var corpo = itens.length ? itens.map(function (i) { return "- " + i; }).join("\n") : "- Sem itens.";
+      partes.push("## " + campo.getAttribute("data-titulo") + "\n\n" + corpo);
+    });
+    return partes.join("\n\n");
+  }
+
+  function copiarTexto(texto) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(texto);
+    }
+    return new Promise(function (resolve, reject) {
+      var aux = document.createElement("textarea");
+      aux.value = texto;
+      aux.setAttribute("readonly", "");
+      aux.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(aux);
+      aux.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(aux);
+      ok ? resolve() : reject(new Error("copia"));
+    });
+  }
+
+  function lerJson(resposta) {
+    return resposta.json().catch(function () { return null; });
+  }
+
+  function mensagemDeFalha(falha) {
+    if (falha && falha.name === "AbortError") {
+      return "A geração demorou demais. Seu texto e o briefing atual continuam aqui. Tente de novo.";
+    }
+    if (falha && falha.mensagem) return falha.mensagem;
+    return "Não consegui falar com o servidor local. Confira se a janela do iniciar.bat continua aberta.";
+  }
+
+  function confirmarSubstituicao(mensagem) {
+    return window.confirm(mensagem);
+  }
+
+  function gerar() {
+    if (ocupado) return;
+    limparErro();
+    var texto = entrada.value.trim();
+    var n = tamanho(texto);
+    if (!n) {
+      mostrarErro("Cole a conversa do cliente antes de gerar o briefing.", true);
+      entrada.focus();
+      return;
+    }
+    if (n > MAX) {
+      mostrarErro("A conversa tem " + formatar(n - MAX) + " caracteres a mais que o limite de " + formatar(MAX) + ". Corte um trecho e tente de novo.", true);
+      entrada.focus();
+      return;
+    }
+    if (editado && !confirmarSubstituicao("Você editou o briefing. Gerar de novo substitui as edições. Continuar?")) return;
+
+    ocupar(true, "Gerando briefing…");
+    mostrarStatus("Gerando briefing…", true);
+    var controle = new AbortController();
+    var limite = setTimeout(function () { controle.abort(); }, 45000);
+
+    fetch("/api/briefing", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transcricao: texto }),
+      signal: controle.signal
+    }).then(function (resposta) {
+      return lerJson(resposta).then(function (dados) {
+        if (!resposta.ok || !dados || !dados.briefing) {
+          throw { mensagem: (dados && dados.erro) || "O servidor local respondeu com o erro " + resposta.status + ". Tente de novo." };
+        }
+        mostrarBriefing(dados.briefing);
+        mostrarStatus("Briefing gerado. Revise as quatro seções antes do orçamento.");
+        irParaResultado();
+      });
+    }).catch(function (falha) {
+      mostrarStatus("");
+      mostrarErro(mensagemDeFalha(falha));
+    }).then(function () {
+      clearTimeout(limite);
+      ocupar(false);
+    });
+  }
+
+  function verExemplo() {
+    if (ocupado) return;
+    limparErro();
+    var temTrabalho = editado || (entrada.value.trim() && entrada.value.trim() !== exemploTexto);
+    if (temTrabalho && !confirmarSubstituicao("O exemplo substitui a conversa e o briefing atuais. Continuar?")) return;
+
+    ocupar(true);
+    fetch("/api/exemplo").then(function (resposta) {
+      return lerJson(resposta).then(function (dados) {
+        if (!resposta.ok || !dados || !dados.briefing) {
+          throw { mensagem: (dados && dados.erro) || "Não consegui carregar o exemplo." };
+        }
+        exemploTexto = dados.transcricao;
+        entrada.value = dados.transcricao;
+        atualizarContador();
+        mostrarBriefing(dados.briefing);
+        mostrarStatus("Exemplo carregado. Nada foi enviado à Groq.");
+        irParaResultado();
+      });
+    }).catch(function (falha) {
+      mostrarErro(mensagemDeFalha(falha));
+    }).then(function () {
+      ocupar(false);
+    });
+  }
+
+  function copiar() {
+    if (botaoCopiar.disabled) return;
+    copiarTexto(montarMarkdown()).then(function () {
+      mostrarStatus("Briefing copiado");
+      botaoCopiar.textContent = "Briefing copiado";
+      clearTimeout(timerCopia);
+      timerCopia = setTimeout(function () { botaoCopiar.textContent = "Copiar briefing"; }, 2400);
+    }).catch(function () {
+      mostrarStatus("Não consegui copiar. Selecione o texto das seções e copie manualmente.");
+    });
+  }
+
+  botaoGerar.addEventListener("click", gerar);
+  botaoExemplo.addEventListener("click", verExemplo);
+  botaoCopiar.addEventListener("click", copiar);
+  entrada.addEventListener("input", atualizarContador);
+  campos.forEach(function (campo) {
+    campo.addEventListener("input", function () { editado = true; ajustarAltura(campo); });
+  });
+  window.addEventListener("resize", ajustarTodos);
+  atualizarContador();
+})();
+</script>
+</body>
+</html>
